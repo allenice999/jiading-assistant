@@ -1,0 +1,83 @@
+<script setup lang="ts">
+import { getWidgetRequest } from '@/utils/request/api';
+import { useTitle } from '@vueuse/core'
+import { ref } from 'vue';
+
+interface Contract {
+    pinzhong: string
+    strikePrice: number
+    askPrice: number
+    bidPrice: number
+    lastPrice: number
+    todayDiff: number | string
+    monthDiff: number | string
+}
+
+const indexName = ref('空气指数')
+const indexPrice = ref(0)
+const indexDiff = ref(0)
+const contractList = ref<Contract[]>([])
+
+function getLatestData() {
+    return getWidgetRequest().then((res) => {
+        indexPrice.value = Math.floor(res.ioData.currentPrice * 100) / 100
+        indexDiff.value = Math.floor(res.ioData.diffPercent * 100) / 100
+        contractList.value = res.selectedList.map(item => {
+            return {
+                pinzhong: item.pinzhong,
+                strikePrice: item.strikePrice,
+                askPrice: item.askPrice,
+                bidPrice: item.bidPrice,
+                lastPrice: item.lastPrice,
+                todayDiff: item.todayDiff,
+                monthDiff: item.monthDiff
+            }
+        })
+    })
+}
+
+useTitle('Widget | Jiading')
+getLatestData()
+</script>
+
+<template>
+    <div class="p-1.5 max-h-50 overflow-auto scrollbar-none text-[#999] bg-auto">
+        <div class="flex justify-between items-center">
+            <span>{{ indexName }}</span>
+            <div class="index-price flex">
+                <div class="index-price-value mr-1.5">{{ indexPrice }}</div>
+                <div class="index-price-diff">{{ indexDiff }}</div>
+            </div>
+        </div>
+        <div class="mt-3">
+            <div class="flex justify-between items-center mt-1 text-[14px] border-b border-solid last:border-0 border-[#eee]"
+                v-for="item in contractList" :key="item.pinzhong + item.strikePrice">
+                <div class="flex flex-col">
+                    <span>{{ item.pinzhong }}</span>
+                    <div class="flex items-center leading-4 mt-0.5 text-[12px]"><span
+                            class="leading-4 mr-1">PM2.5</span>{{
+                                item.strikePrice
+                            }}</div>
+                </div>
+                <div class="flex flex-col text-[12px] w-[196px]">
+                    <div class="row1 flex gap-2">
+                        <div class="w-[60px] whitespace-nowrap latest-price"><span class="mr-0.5">目前</span>{{
+                            item.lastPrice }}
+                        </div>
+                        <div class="w-[60px] whitespace-nowrap change-diff"><span class="mr-0.5">日差</span>{{
+                            item.todayDiff }}
+                        </div>
+                        <div class="w-[60px] whitespace-nowrap next-month-diff"><span class="mr-0.5">月差</span>{{
+                            item.monthDiff }}</div>
+                    </div>
+                    <div class="row2 flex mt-0.5 gap-2">
+                        <div class="w-[60px] whitespace-nowrap ask-price"><span class="mr-0.5">最低</span>{{ item.bidPrice
+                            }}</div>
+                        <div class="w-[60px] whitespace-nowrap bid-price"><span class="mr-0.5">最高</span>{{ item.askPrice
+                            }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
