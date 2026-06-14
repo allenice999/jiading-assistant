@@ -44,12 +44,14 @@ getLatestData()
 </script>
 
 <template>
-    <div class="p-1.5 max-h-50 overflow-auto scrollbar-none text-[#999] bg-auto">
+    <div class="p-1.5 max-h-50 overflow-auto scrollbar-none text-[#999] bg-auto" @click="getLatestData()">
         <div class="flex justify-between items-center">
             <span>{{ indexName }}</span>
             <div class="index-price flex">
                 <div class="index-price-value mr-1.5">{{ indexPrice }}</div>
-                <div class="index-price-diff">{{ indexDiff }}</div>
+                <div class="index-price-diff" :class="{
+                    'text-[#4483be]': ((Math.abs(Number(indexDiff))) || 0) >= 1
+                }">{{ indexDiff }}</div>
             </div>
         </div>
         <div class="mt-3">
@@ -70,14 +72,16 @@ getLatestData()
                         <div class="w-[60px] whitespace-nowrap change-diff"><span class="mr-0.5">日差</span>{{
                             item.todayDiff }}
                         </div>
-                        <div class="w-[60px] whitespace-nowrap next-month-diff"><span class="mr-0.5">月差</span>{{
+                        <div class="w-[60px] whitespace-nowrap next-month-diff" :class="{
+                            'text-[#4483be]': (Number(item.monthDiff) || 0) >= 50
+                        }"><span class="mr-0.5">月差</span>{{
                             item.monthDiff }}</div>
                     </div>
                     <div class="row2 flex mt-0.5 gap-2">
                         <div class="w-[60px] whitespace-nowrap ask-price"><span class="mr-0.5">最低</span>{{ item.bidPrice
-                            }}</div>
+                        }}</div>
                         <div class="w-[60px] whitespace-nowrap bid-price"><span class="mr-0.5">最高</span>{{ item.askPrice
-                            }}</div>
+                        }}</div>
                     </div>
                 </div>
             </div>
