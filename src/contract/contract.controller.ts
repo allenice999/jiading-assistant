@@ -20,7 +20,6 @@ export class ContractController {
   @Header('Pragma', 'no-cache')
   @Header('Expires', '0')
   getSelectedList() {
-    console.log('xxxxxxxxxxxx');
     return this.contractService.getSelectedList();
   }
 

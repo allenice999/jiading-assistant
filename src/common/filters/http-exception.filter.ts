@@ -45,6 +45,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
           message = exceptionResponse['message'] || exception.message;
       }
     }
+    console.log(exception);
     // 返回对应的HTTP状态码（不是固定200）
     response.status(status).json({
       code: code,
