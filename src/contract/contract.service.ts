@@ -3,6 +3,7 @@ import { FileStorageService } from '../data/services/file-storage.service';
 import { Contract } from 'src/common/interfaces/contract.interface';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
+import { Decimal } from 'decimal.js';
 
 // 获取沪深300，采用腾讯财经api，解析数据参考开源项目：https://github.com/ArSrNa/tencent-stock-api
 
@@ -402,9 +403,9 @@ export class ContractService {
   //     })
   //     .then((res) => {
   //       const diff = res.currentPrice - res.yesterdayClose;
-  //       const diffPercent = Math.floor(diff / res.yesterdayClose) / 100;
+  //       const diffPercent = new Decimal(diff).div(res.yesterdayClose).dividedBy(100).toDecimalPlaces(2, Decimal.ROUND_DOWN).toNumber();
   //       return {
-  //         currentPrice: Math.floor(res.currentPrice * 100) / 100,
+  //         currentPrice: new Decimal(res.currentPrice).toDecimalPlaces(2, Decimal.ROUND_DOWN).toNumber(),
   //         diffPercent,
   //       };
   //     });
@@ -497,12 +498,15 @@ export class ContractService {
           );
           if (matchItem) {
             // 计算日差值
-            matchItem.todayDiff =
-              Math.floor(
-                (matchItem.lastPrice -
-                  matchItem.lastPrice / (matchItem.priceChange / 100 + 1)) *
-                  100,
-              ) / 100;
+            const lastPrice = new Decimal(matchItem.lastPrice);
+            const priceChange = new Decimal(matchItem.priceChange);
+            // 涨幅系数
+            const ratio = priceChange.div(100).plus(1);
+            // 原价
+            const originalPrice = lastPrice.div(ratio);
+            // 涨跌差额
+            const diff = lastPrice.minus(originalPrice);
+            matchItem.todayDiff = diff.mul(100).floor().div(100).toNumber();
             // 下个月的行权价数据
             const nextMatchItem = pinzhongMap[
               `io${this.getNextMonth(Number(pinzhong.slice(2)))}`
@@ -511,10 +515,11 @@ export class ContractService {
                 String(pinzhongItem.strikePrice) === item.slice(7),
             );
             if (nextMatchItem) {
-              matchItem.monthDiff =
-                Math.floor(
-                  (nextMatchItem.bidPrice - matchItem.askPrice) * 100,
-                ) / 100;
+              matchItem.monthDiff = new Decimal(
+                nextMatchItem.bidPrice - matchItem.askPrice,
+              )
+                .toDecimalPlaces(2, Decimal.ROUND_DOWN)
+                .toNumber();
             } else {
               matchItem.monthDiff = undefined;
             }
