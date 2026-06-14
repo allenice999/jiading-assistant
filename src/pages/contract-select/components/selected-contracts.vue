@@ -47,12 +47,12 @@ async function handleUpdateSort() {
                 <div class="flex items-center select-none border rounded-sm cursor-move p-3 border-solid border-[#eee] h-14 hover:bg-[#eee]"
                     v-for="(item, index) in selectedList" :key="item">
                     <div
-                        class="w-8 h-8 text-center leading-7 text-[#999] rounded-sm border border-solid border-[#ddd] mr-3">
+                        class="selected-item-order w-8 h-8 text-center leading-7 text-[#999] rounded-sm border border-solid border-[#ddd] mr-3">
                         {{
                             index + 1
                         }}</div>
-                    <div class="mr-auto">{{ item
-                    }}</div>
+                    <div class="mr-auto selected-item-text">{{ item
+                        }}</div>
                     <DeleteOutlined class="text-[red]! hover:opacity-100 opacity-50 cursor-pointer text-[20px]"
                         @click="handleDelete($event, item)" />
                 </div>

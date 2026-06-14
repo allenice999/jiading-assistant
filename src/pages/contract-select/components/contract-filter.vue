@@ -118,7 +118,7 @@ defineExpose({
                 </a-select>
             </a-form-item>
         </a-form>
-        <div class="mt-6 flex-1 overflow-scroll">
+        <div class="strike-price-filter-list mt-6 flex-1 overflow-auto">
             <a-empty v-if="isError" description="网络错误" />
             <a-spin class="w-full" :indicator="indicator" v-else-if="!strikePriceList.length && isFilterLoading">
                 <div class="w-full h-75"></div>

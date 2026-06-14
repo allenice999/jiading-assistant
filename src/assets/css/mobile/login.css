@@ -14,7 +14,7 @@
   }
 }
 
-/* 当屏幕 ≤ 768px 时，覆盖为移动端样式 */
+/* 当屏幕 ≤ 580px 时，覆盖为移动端样式 */
 @media (max-width: 580px) {
   .login-box {
     height: 380px;
