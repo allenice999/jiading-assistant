@@ -2,6 +2,7 @@
 import { getWidgetRequest } from '@/utils/request/api';
 import { useTitle } from '@vueuse/core'
 import { ref } from 'vue';
+import { Decimal } from 'decimal.js'
 
 interface Contract {
     pinzhong: string
@@ -14,14 +15,16 @@ interface Contract {
 }
 
 const indexName = ref('空气指数')
-const indexPrice = ref(0)
-const indexDiff = ref(0)
+const indexPrice = ref('--')
+const indexDiff = ref('--')
 const contractList = ref<Contract[]>([])
 
 function getLatestData() {
     return getWidgetRequest().then((res) => {
-        indexPrice.value = Math.floor(res.ioData.currentPrice * 100) / 100
-        indexDiff.value = Math.floor(res.ioData.diffPercent * 100) / 100
+        indexPrice.value = new Decimal(res.ioData.currentPrice).toDecimalPlaces(2, Decimal.ROUND_DOWN)
+            .toNumber().toString()
+        indexDiff.value = new Decimal(res.ioData.diffPercent).toDecimalPlaces(2, Decimal.ROUND_DOWN)
+            .toNumber().toString()
         contractList.value = res.selectedList.map(item => {
             return {
                 pinzhong: item.pinzhong,
