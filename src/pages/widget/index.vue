@@ -7,9 +7,9 @@ import { Decimal } from 'decimal.js'
 interface Contract {
     pinzhong: string
     strikePrice: number
-    askPrice: number
-    bidPrice: number
-    lastPrice: number
+    askPrice: number | string
+    bidPrice: number | string
+    lastPrice: number | string
     todayDiff: number | string
     monthDiff: number | string
 }
@@ -18,6 +18,15 @@ const indexName = ref('空气指数')
 const indexPrice = ref('--')
 const indexDiff = ref('--')
 const contractList = ref<Contract[]>([])
+
+function formatValue(input: number) {
+    // 仅当输入严格等于 undefined 时返回 '--'
+    if (input === undefined || input === null) {
+        return '--';
+    }
+    // 其他情况（包括 null、非数值、数值等）直接返回原值
+    return input;
+}
 
 function getLatestData() {
     return getWidgetRequest().then((res) => {
@@ -29,9 +38,9 @@ function getLatestData() {
             return {
                 pinzhong: item.pinzhong,
                 strikePrice: item.strikePrice,
-                askPrice: item.askPrice,
-                bidPrice: item.bidPrice,
-                lastPrice: item.lastPrice,
+                askPrice: formatValue(item.askPrice),
+                bidPrice: formatValue(item.bidPrice),
+                lastPrice: formatValue(item.lastPrice),
                 todayDiff: item.todayDiff,
                 monthDiff: item.monthDiff
             }
@@ -79,9 +88,9 @@ getLatestData()
                     </div>
                     <div class="row2 flex mt-0.5 gap-2">
                         <div class="w-[60px] whitespace-nowrap ask-price"><span class="mr-0.5">最低</span>{{ item.bidPrice
-                        }}</div>
+                            }}</div>
                         <div class="w-[60px] whitespace-nowrap bid-price"><span class="mr-0.5">最高</span>{{ item.askPrice
-                        }}</div>
+                            }}</div>
                     </div>
                 </div>
             </div>
