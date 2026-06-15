@@ -74,8 +74,14 @@ function handleUpdateSort(list: string[]) {
 </script>
 
 <template>
-    <div class="bg-gray-100 h-screen flex justify-center">
-        <div class="p-4 max-w-187.5 w-full h-full bg-white flex">
+    <div class="bg-gray-100 h-screen flex flex-col items-center">
+        <div class="p-4 max-w-[750px] w-full bg-white">
+            <div class="text-bold text-[26px] text-center">合约选择</div>
+            <RouterLink to="/widget">
+                <div class="text-end text-[#1677ff]">去往数据展示页面</div>
+            </RouterLink>
+        </div>
+        <div class=" p-4 max-w-187.5 w-full flex-1 bg-white flex">
             <SelectedContracts class="flex-1 min-w-0 border-solid border-r border-[#ccc]" v-model="selectedList"
                 :isGetSelectedContractListLoading="isGetSelectedContractListLoading" :isError="isError"
                 @remove="handleRemove" @updateSort="handleUpdateSort" />
