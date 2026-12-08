@@ -1,0 +1,26 @@
+/* 当屏幕 ≤ 768px 时，覆盖为移动端样式 */
+@media (max-width: 768px) {
+  .login-box {
+    width: 90%;
+    height: 280px;
+  }
+
+  .login-submit .ant-row {
+    justify-content: flex-end;
+  }
+
+  .login-submit .ant-col {
+    margin-inline-start: unset;
+  }
+}
+
+/* 当屏幕 ≤ 580px 时，覆盖为移动端样式 */
+@media (max-width: 580px) {
+  .login-box {
+    height: 380px;
+  }
+
+  .ant-form-item .ant-form-item-label {
+    padding: 0;
+  }
+}

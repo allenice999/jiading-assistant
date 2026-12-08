@@ -1,0 +1,36 @@
+{
+  "name": "jiading-frontend",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview --port=5173"
+  },
+  "dependencies": {
+    "@ant-design/icons-vue": "^7.0.1",
+    "@types/lodash-es": "^4.17.12",
+    "@vueuse/core": "^14.3.0",
+    "ant-design-vue": "^4.2.6",
+    "axios": "^1.17.0",
+    "dayjs": "^1.11.21",
+    "decimal.js": "^10.6.0",
+    "lodash-es": "^4.18.1",
+    "vue": "^3.5.34",
+    "vue-draggable-plus": "^0.6.1",
+    "vue-router": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.0",
+    "@types/node": "^24.12.3",
+    "@vitejs/plugin-vue": "^6.0.6",
+    "@vue/tsconfig": "^0.9.1",
+    "tailwindcss": "^4.3.0",
+    "typescript": "~6.0.2",
+    "unplugin-vue-components": "^32.1.0",
+    "vite": "^8.0.12",
+    "vite-plugin-vue-devtools": "^8.1.2",
+    "vue-tsc": "^3.2.8"
+  }
+}

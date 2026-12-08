@@ -1,0 +1,21 @@
+/* 当屏幕 ≤ 768px 时，覆盖为移动端样式 */
+@media (max-width: 768px) {
+  .strike-price-filter-list svg {
+    width: 150px !important;
+  }
+
+  .selected-item-order {
+    width: 20px;
+    height: 20px;
+    line-height: 18px;
+    flex-shrink: 0;
+  }
+
+  .selected-item-text {
+    font-size: 14px;
+  }
+}
+
+/* 当屏幕 ≤ 580px 时，覆盖为移动端样式 */
+@media (max-width: 580px) {
+}
