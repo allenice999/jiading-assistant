@@ -1,0 +1,41 @@
+name: jiading-assistant
+
+services:
+  api:
+    image: jiading-assistant-api:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    env_file:
+      - ./apps/api/.env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      FRONTEND_URL: ${PUBLIC_ORIGIN:-http://localhost}
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    volumes:
+      - api-data:/app/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:3000/api >/dev/null || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  web:
+    image: jiading-assistant-web:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    volumes:
+      - ./apps/web/dist:/dist
+    restart: "no"
+
+volumes:
+  api-data:

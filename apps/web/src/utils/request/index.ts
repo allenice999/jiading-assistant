@@ -1,7 +1,11 @@
 import axios from "axios";
 
+const apiBaseURL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? "https://jiading.allenice.com/api" : "/api");
+
 const instance = axios.create({
-  baseURL: "https://jiading.allenice.com/api",
+  baseURL: apiBaseURL,
   timeout: 1000 * 30,
   withCredentials: true,
 });

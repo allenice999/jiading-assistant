@@ -69,6 +69,27 @@ pnpm test
 
 后端环境变量位于 `apps/api/.env`，可参考 `apps/api/.env.example`。登录账号由 `AUTH_USERNAME`、`AUTH_PASSWORD` 配置；生产环境还必须配置 `JWT_SECRET`、`FRONTEND_URL`、`PORT` 等变量。`.env` 已被 Git 忽略，不要提交实际账号、密码或密钥。
 
+## Docker 部署
+
+Docker Compose 会启动 API，并将前端静态文件构建到 `apps/web/dist`。宿主机 Nginx 负责提供该目录并反向代理 `/api`。
+
+1. 在 `apps/api/.env` 配置 `JWT_SECRET`、`AUTH_USERNAME`、`AUTH_PASSWORD`。
+2. 构建并启动：
+
+```bash
+docker compose up -d --build
+```
+
+3. 确认 API 健康：
+
+```bash
+curl http://127.0.0.1:3000/api
+```
+
+4. 参考 `deploy/nginx/jiading-assistant.conf.example` 配置宿主机 Nginx，并将 `root` 改成项目 `apps/web/dist` 的实际绝对路径。
+
+Compose 默认仅将 API 暴露在宿主机回环地址 `127.0.0.1:3000`。可选环境变量 `API_PORT` 用于修改宿主机端口，`PUBLIC_ORIGIN` 用于配置后端生产环境允许的前端来源。已选合约通过 Docker 命名卷 `api-data` 持久化。
+
 ## Git 历史
 
 根仓库通过 `git subtree` 保留了原前后端仓库的提交历史：
