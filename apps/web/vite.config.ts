@@ -22,11 +22,11 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
 
-      "@components": path.resolve(__dirname, "./src/components"),
-      "@utils": path.resolve(__dirname, "./src/utils"),
-      "@assets": path.resolve(__dirname, "./src/assets"),
+      "@components": path.resolve(import.meta.dirname, "./src/components"),
+      "@utils": path.resolve(import.meta.dirname, "./src/utils"),
+      "@assets": path.resolve(import.meta.dirname, "./src/assets"),
     },
   },
   server: {

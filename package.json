@@ -1,0 +1,20 @@
+{
+  "name": "jiading-assistant-web",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter \"./apps/*\" run dev",
+    "dev:web": "pnpm --filter @jiading/web run dev",
+    "dev:api": "pnpm --filter @jiading/api run dev",
+    "build": "pnpm -r --filter \"./apps/*\" run build",
+    "build:web": "pnpm --filter @jiading/web run build",
+    "build:api": "pnpm --filter @jiading/api run build",
+    "lint": "pnpm -r --if-present --filter \"./apps/*\" run lint",
+    "test": "pnpm -r --if-present --filter \"./apps/*\" run test",
+    "format": "pnpm -r --if-present --filter \"./apps/*\" run format"
+  }
+}

@@ -20,7 +20,7 @@ const { isGetSelectedContractListLoading, isError } = defineProps<{
     isError: boolean
 }>()
 
-const selectedList = defineModel<string[]>('modelValue', { default: [] })
+const selectedList = defineModel<string[]>('modelValue', { default: () => [] })
 
 function handleDelete(event: MouseEvent, item: string) {
     event.preventDefault()

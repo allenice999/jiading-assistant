@@ -1,5 +1,5 @@
 {
-  "name": "jiading-frontend",
+  "name": "@jiading/web",
   "private": true,
   "version": "0.0.1",
   "type": "module",

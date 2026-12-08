@@ -31,9 +31,9 @@ instance.interceptors.response.use(
 );
 
 export function get<T>(...args: Parameters<typeof axios.get>): Promise<T> {
-  return instance.get(...args);
+  return instance.get(...args) as unknown as Promise<T>;
 }
 
 export function post<T>(...args: Parameters<typeof axios.post>): Promise<T> {
-  return instance.post(...args);
+  return instance.post(...args) as unknown as Promise<T>;
 }
