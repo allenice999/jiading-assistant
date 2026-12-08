@@ -9,7 +9,7 @@ export class FileStorageService {
 
   constructor() {
     this.dataPath = path.join(process.cwd(), 'data');
-    this.ensureDataDirectory();
+    void this.ensureDataDirectory();
   }
 
   private async ensureDataDirectory(): Promise<void> {
@@ -32,9 +32,9 @@ export class FileStorageService {
     const filePath = path.join(this.dataPath, filename);
     try {
       const content = await fs.readFile(filePath, 'utf-8');
-      return JSON.parse(content);
+      return JSON.parse(content) as T;
     } catch (error) {
-      if (error.code === 'ENOENT') {
+      if (this.isErrnoException(error) && error.code === 'ENOENT') {
         this.logger.warn(`File not found: ${filePath}`);
         return null;
       }
@@ -49,7 +49,7 @@ export class FileStorageService {
       this.logger.log(`Deleted file: ${filePath}`);
       return true;
     } catch (error) {
-      if (error.code === 'ENOENT') {
+      if (this.isErrnoException(error) && error.code === 'ENOENT') {
         return false;
       }
       throw error;
@@ -63,5 +63,9 @@ export class FileStorageService {
     } catch {
       return [];
     }
+  }
+
+  private isErrnoException(error: unknown): error is NodeJS.ErrnoException {
+    return error instanceof Error;
   }
 }

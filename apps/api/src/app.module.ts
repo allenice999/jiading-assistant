@@ -16,14 +16,14 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     }),
     JwtModule.registerAsync({
       imports: [ConfigModule], // 导入 ConfigModule 才能注入 ConfigService
-      useFactory: async (configService: ConfigService) => {
-        const secret = configService.get('JWT_SECRET');
+      useFactory: (configService: ConfigService) => {
+        const secret = configService.get<string>('JWT_SECRET');
 
         if (!secret) {
           throw new Error('JWT_SECRET is not defined in environment variables');
         }
         return {
-          secret: secret, // 从环境变量读取
+          secret, // 从环境变量读取
           signOptions: {
             expiresIn: '36500d',
           },

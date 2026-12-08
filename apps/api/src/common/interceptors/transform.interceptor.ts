@@ -15,15 +15,15 @@ export class TransformInterceptor<T> implements NestInterceptor<
 > {
   intercept(
     _: ExecutionContext,
-    next: CallHandler,
+    next: CallHandler<T>,
   ): Observable<ResponseData<T>> {
     return next.handle().pipe(
       map((data) => {
         // 如果已经是响应格式，直接返回
         if (data instanceof ResponseData) {
-          return data;
+          return data as ResponseData<T>;
         }
-        return ResponseData.success(data, 'success');
+        return ResponseData.success<T>(data, 'success');
       }),
     );
   }

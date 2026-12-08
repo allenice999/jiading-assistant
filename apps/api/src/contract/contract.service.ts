@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { FileStorageService } from '../data/services/file-storage.service';
 import { Contract } from 'src/common/interfaces/contract.interface';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import { Decimal } from 'decimal.js';
+import { inspect } from 'node:util';
 
 // 获取沪深300，采用腾讯财经api，解析数据参考开源项目：https://github.com/ArSrNa/tencent-stock-api
 
@@ -92,6 +93,31 @@ interface StockData {
 
 const APIEP = 'https://qt.gtimg.cn';
 
+interface SinaOptionResponse {
+  result?: {
+    data?: {
+      down?: unknown[];
+    };
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isSinaOptionResponse(value: unknown): value is SinaOptionResponse {
+  if (!isRecord(value) || !isRecord(value.result)) {
+    return false;
+  }
+
+  const data = value.result.data;
+  if (!isRecord(data)) {
+    return false;
+  }
+
+  return data.down === undefined || Array.isArray(data.down);
+}
+
 /**
  * @description 获取股票信息（不转换）
  * @param stocks 股票代码数组
@@ -113,7 +139,7 @@ async function GetStockInfo(stocks: string[]) {
  * @description 获取股票信息
  * @returns
  */
-async function GetInfo(stocks: string[]) {
+async function GetInfo(stocks: string[]): Promise<StockData[]> {
   const text = await GetStockInfo(stocks);
   // const info = text.split('\n').filter(Boolean);
   const regex = /"([^"]*)"/g;
@@ -130,13 +156,13 @@ async function GetInfo(stocks: string[]) {
  * @param dataStr - 以~分隔的股票数据字符串
  * @returns 结构化的股票数据对象
  */
-function parseStockData(dataStr: string) {
+function parseStockData(dataStr: string): StockData {
   const arr = dataStr.split('~');
-  const [_, name, code] = arr;
+  const [, name, code] = arr;
   /**买卖盘数据（买1-买5） */
-  const buyOrders = [];
+  const buyOrders: Order[] = [];
   /**买卖盘数据（卖1-卖5） */
-  const sellOrders = [];
+  const sellOrders: Order[] = [];
   // 买1-买5：索引9-18（买1价、买1量、买2价、买2量...买5价、买5量）
   for (let i = 0; i < 5; i++) {
     const priceIndex = 9 + i * 2;
@@ -202,12 +228,15 @@ function parseStockData(dataStr: string) {
 
 @Injectable()
 export class ContractService {
+  private readonly logger = new Logger(ContractService.name);
   private readonly contractsSelectedListFile = 'contracts-selected-list.json';
 
   constructor(private readonly storage: FileStorageService) {}
 
   // 获取某个交易的数据
-  private getContractData(pinzhong): Promise<{ strikePriceList: Contract[] }> {
+  private getContractData(
+    pinzhong: string,
+  ): Promise<{ strikePriceList: Contract[] }> {
     // pinzhong: io2606
     return axios
       .get<string>(
@@ -226,46 +255,26 @@ export class ContractService {
         );
         if (match) {
           const content = match[1];
-          let data: {
-            result?: {
-              data: {
-                down: Array<unknown[]> | undefined;
-              };
-            };
-          } = {};
-          let down: unknown[] = [];
+          let data: unknown;
           try {
-            data = JSON.parse(content);
-            down = data.result.data.down || [];
+            data = JSON.parse(content) as unknown;
           } catch {
-            throw 'sina接口数据获取成功，但解析失败！';
+            throw new Error('sina接口数据获取成功，但解析失败！');
           }
-          try {
-            return {
-              strikePriceList:
-                down?.map((item): Contract => {
-                  return {
-                    pinzhong: pinzhong,
-                    bidVolume: Number(item[0]), // 买量
-                    bidPrice: Number(item[1]), // 买价 - 最低
-                    lastPrice: Number(item[2]), // 最新价
-                    askPrice: Number(item[3]), // 卖价 - 最高
-                    askVolume: Number(item[4]), // 卖量
-                    openInterest: Number(item[5]), // 持仓量
-                    priceChange: item[6], // 涨跌
-                    strikePrice: Number(item[7].slice(7)), // 行权价
-                  };
-                }) || [],
-            };
-          } catch (e) {
-            throw 'sina接口数据获取成功，JSON解析成功，但转换为Map失败！';
+
+          if (!isSinaOptionResponse(data)) {
+            throw new Error('sina接口数据格式不符合预期！');
           }
-        } else {
-          throw 'sina接口数据获取成功，但没有获取到可以解析数据！';
+
+          return {
+            strikePriceList: this.parseContractRows(
+              data.result?.data?.down ?? [],
+              pinzhong,
+            ),
+          };
         }
-      })
-      .catch((e) => {
-        throw e;
+
+        throw new Error('sina接口数据获取成功，但没有获取到可以解析数据！');
       });
   }
 
@@ -275,7 +284,7 @@ export class ContractService {
 
   async getContractDateList() {
     return axios
-      .get(
+      .get<string>(
         'https://stock.finance.sina.com.cn/futures/view/optionsCffexDP.php',
         {
           headers: {
@@ -288,7 +297,7 @@ export class ContractService {
       .then((res) => {
         const html = res.data;
         const $ = cheerio.load(html);
-        const dateList = [];
+        const dateList: string[] = [];
         $('#option_suffix ul li[data-value]').each((_, element) => {
           const titleText = $(element).text();
           dateList.push(titleText);
@@ -297,18 +306,21 @@ export class ContractService {
           dateList,
         };
       })
-      .catch((e) => {
-        console.error(e);
-        throw e;
+      .catch((error: unknown) => {
+        const normalizedError = this.normalizeError(error);
+        this.logger.error(
+          'Failed to fetch contract date list',
+          normalizedError.stack,
+        );
+        throw normalizedError;
       });
   }
 
   async getSelectedList(): Promise<string[]> {
-    return (await this.storage.loadData(this.contractsSelectedListFile)) || [];
-  }
-
-  async updateSelectedList(data: string[]) {
-    return (await this.storage.loadData(this.contractsSelectedListFile)) || [];
+    return (
+      (await this.storage.loadData<string[]>(this.contractsSelectedListFile)) ||
+      []
+    );
   }
 
   async addSelectedItem(item: string) {
@@ -473,8 +485,9 @@ export class ContractService {
           if (item.status === 'fulfilled') {
             return item.value.strikePriceList;
           } else {
-            console.log(item);
-            throw '数据获取失败1';
+            const error = this.normalizeError(item.reason);
+            this.logger.error('Failed to fetch option data', error.stack);
+            throw new Error('数据获取失败1', { cause: error });
           }
         });
       })
@@ -541,9 +554,37 @@ export class ContractService {
       if (res[0].status === 'fulfilled' && res[1].status === 'fulfilled') {
         return { selectedList: res[0].value, ioData: res[1].value };
       } else {
-        console.log(res);
-        throw '数据获取失败2';
+        const errors = [res[0], res[1]]
+          .filter((item) => item.status === 'rejected')
+          .map((item) => this.normalizeError(item.reason).message)
+          .join('; ');
+        this.logger.error(`Failed to build widget response: ${errors}`);
+        throw new Error('数据获取失败2');
       }
     });
+  }
+
+  private parseContractRows(rows: unknown[], pinzhong: string): Contract[] {
+    return rows.map((row) => {
+      if (!Array.isArray(row) || typeof row[7] !== 'string') {
+        throw new Error('sina接口数据获取成功，但合约数据格式不符合预期！');
+      }
+
+      return {
+        pinzhong,
+        bidVolume: Number(row[0] ?? 0), // 买量
+        bidPrice: Number(row[1] ?? 0), // 买价 - 最低
+        lastPrice: Number(row[2] ?? 0), // 最新价
+        askPrice: Number(row[3] ?? 0), // 卖价 - 最高
+        askVolume: Number(row[4] ?? 0), // 卖量
+        openInterest: Number(row[5] ?? 0), // 持仓量
+        priceChange: Number(row[6] ?? 0), // 涨跌
+        strikePrice: Number(row[7].slice(7)), // 行权价
+      };
+    });
+  }
+
+  private normalizeError(error: unknown): Error {
+    return error instanceof Error ? error : new Error(inspect(error));
   }
 }

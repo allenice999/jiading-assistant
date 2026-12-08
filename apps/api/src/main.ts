@@ -2,7 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
+import { inspect } from 'node:util';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -40,4 +41,11 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+
+void bootstrap().catch((error: unknown) => {
+  const logger = new Logger('Bootstrap');
+  const message =
+    error instanceof Error ? (error.stack ?? error.message) : inspect(error);
+  logger.error(message);
+  process.exitCode = 1;
+});
