@@ -67,7 +67,7 @@ pnpm test
 
 ## 环境变量
 
-后端环境变量位于 `apps/api/.env`。生产环境至少需要根据实际部署配置 `JWT_SECRET`、`FRONTEND_URL`、`PORT` 等变量。
+后端环境变量位于 `apps/api/.env`，可参考 `apps/api/.env.example`。登录账号由 `AUTH_USERNAME`、`AUTH_PASSWORD` 配置；生产环境还必须配置 `JWT_SECRET`、`FRONTEND_URL`、`PORT` 等变量。`.env` 已被 Git 忽略，不要提交实际账号、密码或密钥。
 
 ## Git 历史
 

@@ -1,1 +1,2 @@
-export const PWD = '6384e2b2184bcbf58eccf10ca7a6563c';
+export const AUTH_USERNAME_KEY = 'AUTH_USERNAME';
+export const AUTH_PASSWORD_KEY = 'AUTH_PASSWORD';

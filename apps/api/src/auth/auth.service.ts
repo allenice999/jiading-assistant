@@ -1,21 +1,39 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { LoginDto } from './dto/login.dto';
 import { JwtService } from '@nestjs/jwt';
-import md5 from 'src/utils/md5';
-import { PWD } from 'src/common/consts';
+import { ConfigService } from '@nestjs/config';
+import { AUTH_PASSWORD_KEY, AUTH_USERNAME_KEY } from 'src/common/consts';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly jwtService: JwtService) {}
+  private readonly username: string;
+  private readonly password: string;
+
+  constructor(
+    private readonly jwtService: JwtService,
+    configService: ConfigService,
+  ) {
+    const username = configService.get<string>(AUTH_USERNAME_KEY);
+    const password = configService.get<string>(AUTH_PASSWORD_KEY);
+
+    if (!username || !password) {
+      throw new Error(
+        `${AUTH_USERNAME_KEY} and ${AUTH_PASSWORD_KEY} must be defined in environment variables`,
+      );
+    }
+
+    this.username = username;
+    this.password = password;
+  }
 
   async login(loginDto: LoginDto) {
-    if (loginDto.username === 'alice' && md5(loginDto.password) === PWD) {
+    if (this.validateUser(loginDto.username, loginDto.password)) {
       try {
         const token = await this.jwtService.signAsync({
           username: loginDto.username,
         });
         return { token };
-      } catch (e) {
+      } catch {
         throw new UnauthorizedException('用户名或密码错误');
       }
     } else {
@@ -24,6 +42,6 @@ export class AuthService {
   }
 
   validateUser(username: string, password: string) {
-    return username === 'alice' && md5(password) === PWD;
+    return username === this.username && password === this.password;
   }
 }
