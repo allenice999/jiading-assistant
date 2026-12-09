@@ -10,6 +10,7 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { JwtService } from '@nestjs/jwt';
 import { AuthGuard } from '@nestjs/passport';
+import type { JwtPayload } from './strategy/jwt.strategy';
 
 @Controller('login')
 export class AuthController {
@@ -27,19 +28,23 @@ export class AuthController {
 
   @Post('status')
   async status(@Headers('authorization') authorization: string) {
-    if (
-      typeof authorization === 'string' &&
-      authorization.split(' ').length > 1
-    ) {
-      const token = authorization.split(' ')[1];
-      if (await this.jwtService.verifyAsync(token)) {
-        return {
-          isValid: false,
-        };
-      }
+    const token = this.getBearerToken(authorization);
+    if (!token) {
+      return { isValid: false };
     }
-    return {
-      isValid: false,
-    };
+
+    try {
+      const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
+      return {
+        isValid: this.authService.isConfiguredUsername(payload.username),
+      };
+    } catch {
+      return { isValid: false };
+    }
+  }
+
+  private getBearerToken(authorization: string | undefined) {
+    const match = /^Bearer\s+(.+)$/i.exec(authorization ?? '');
+    return match?.[1] ?? null;
   }
 }

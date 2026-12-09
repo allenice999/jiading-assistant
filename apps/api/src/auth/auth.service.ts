@@ -44,4 +44,8 @@ export class AuthService {
   validateUser(username: string, password: string) {
     return username === this.username && password === this.password;
   }
+
+  isConfiguredUsername(username: string) {
+    return username === this.username;
+  }
 }
